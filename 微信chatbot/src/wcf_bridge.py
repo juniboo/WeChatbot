@@ -1,6 +1,5 @@
 """WeChatFerry 桥接模块 — 微信消息收发封装."""
 
-import threading
 import logging
 from wcferry import Wcf
 
@@ -19,17 +18,16 @@ class WCFBridge:
         self.wcf = Wcf()
         self.callback = message_callback
         self._running = False
-        self._receiver_thread = None
 
     def _message_handler(self, msg) -> None:
-        """内部消息处理 — 在独立线程中运行."""
+        """内部消息处理 — 在 wcferry 接收线程中运行."""
         try:
-            # wcferry 消息结构: msg.type, msg.sender, msg.content, msg.is_self
-            # 只处理文本消息 (type=1)
-            if msg.type != 1:
+            # wcferry 消息结构: msg.type, msg.sender, msg.content, msg.roomid
+            # 只处理文本消息
+            if not msg.is_text():
                 return
             # 忽略自己发出的消息
-            if msg.is_self:
+            if msg.from_self():
                 return
             # 忽略空消息
             if not msg.content or not msg.content.strip():
@@ -38,17 +36,15 @@ class WCFBridge:
             # 剥离 @ 信息（如果有）
             content = msg.content.strip()
             # 调用外部回调
-            self.callback(msg.sender, content, msg.is_self)
+            self.callback(msg.sender, content, msg.from_self())
         except Exception as e:
             logger.error(f"消息处理异常: {e}")
 
     def start(self) -> bool:
         """启动 WeChatFerry 连接."""
         try:
-            # 启用消息接收
-            self.wcf.enable_receiving_msg()
-            # 注册消息回调
-            self.wcf.on_message = self._message_handler
+            # 启用消息接收并注册消息回调
+            self.wcf.enable_recv_msg(self._message_handler)
             self._running = True
             logger.info("WeChatFerry 连接成功，等待消息...")
             return True
@@ -66,7 +62,7 @@ class WCFBridge:
         """停止 WeChatFerry."""
         self._running = False
         try:
-            self.wcf.disable_receiving_msg()
+            self.wcf.disable_recv_msg()
         except Exception:
             pass
         logger.info("WeChatFerry 已断开")
@@ -74,8 +70,7 @@ class WCFBridge:
     def send_message(self, wxid: str, content: str) -> bool:
         """发送文本消息."""
         try:
-            self.wcf.send_text(content, wxid)
-            return True
+            return self.wcf.send_text(content, wxid) == 0
         except Exception as e:
             logger.error(f"消息发送失败: {e}")
             return False
