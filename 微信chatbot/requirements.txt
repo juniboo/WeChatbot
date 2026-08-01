@@ -1,0 +1,6 @@
+# requirements.txt
+pyyaml>=6.0
+openai>=1.0.0
+gradio>=4.0.0
+chromadb>=0.4.0
+wcferry>=2.0.0

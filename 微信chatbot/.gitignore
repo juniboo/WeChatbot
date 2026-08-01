@@ -1,0 +1,7 @@
+# .gitignore
+data/chat.db
+data/chroma/
+config.yaml
+__pycache__/
+*.pyc
+.env
