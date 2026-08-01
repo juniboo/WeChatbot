@@ -24,6 +24,8 @@ class ChatHistory:
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        # 启用 WAL 模式，避免并发读写时出现 database is locked 错误
+        self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.commit()
 
     def add(self, sender: str, content: str) -> int:

@@ -2,10 +2,13 @@
 
 import time
 import random
+import logging
 from openai import OpenAI
 from src.config import Config
 from src.persona import Persona
 from src.chat_history import ChatHistory
+
+logger = logging.getLogger(__name__)
 
 
 class AIEngine:
@@ -90,6 +93,7 @@ class AIEngine:
                 return reply
 
             except Exception:
+                logger.exception("AI API call failed")
                 if attempt == 0:
                     time.sleep(1)  # 重试前等一秒
                     continue

@@ -11,13 +11,19 @@ import sys
 import logging
 from pathlib import Path
 
+# ── 路径定义 ──
+BASE_DIR = Path(__file__).parent
+CONFIG_PATH = BASE_DIR / "config.yaml"
+DB_PATH = BASE_DIR / "data" / "chat.db"
+DATA_DIR = str(BASE_DIR / "data")
+
 # 配置日志
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler("data/bot.log", encoding="utf-8"),
+        logging.FileHandler(str(BASE_DIR / "data" / "bot.log"), encoding="utf-8"),
     ],
 )
 logger = logging.getLogger("bot")
@@ -28,13 +34,6 @@ from src.persona import Persona
 from src.ai_engine import AIEngine
 from src.knowledge_base import KnowledgeBase
 from src.wcf_bridge import WCFBridge
-
-
-# ── 路径定义 ──
-BASE_DIR = Path(__file__).parent
-CONFIG_PATH = BASE_DIR / "config.yaml"
-DB_PATH = BASE_DIR / "data" / "chat.db"
-DATA_DIR = str(BASE_DIR / "data")
 
 # ── 全局状态 ──
 config: Config = None
@@ -142,6 +141,8 @@ def cleanup():
         wcf.stop()
     if history:
         history.close()
+    if kb:
+        kb.close()
     logger.info("👋 再见！")
 
 
