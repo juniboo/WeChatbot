@@ -156,11 +156,12 @@ def create_ui(
                             outputs=[examples_state],
                         )
                         del_btn.click(
-                            fn=lambda exs, idx=i: [
-                                e for j, e in enumerate(exs) if j != idx
-                            ],
-                            inputs=[examples_state],
-                            outputs=[examples_state],
+                            fn=lambda exs, key, idx=i: (
+                                [e for j, e in enumerate(exs) if j != idx],
+                                key + 1,
+                            ),
+                            inputs=[examples_state, render_key],
+                            outputs=[examples_state, render_key],
                         )
 
                 add_example_btn = gr.Button("➕ 添加一组对话示例")
@@ -191,7 +192,7 @@ def create_ui(
                         return current_list
                     for f in files:
                         try:
-                            kb.add_file(f.name)
+                            kb.add_file(f)  # Gradio 6.x: File returns str path
                         except Exception:
                             pass
                     return [[fn] for fn in kb.list_files()]
