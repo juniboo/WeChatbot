@@ -88,8 +88,8 @@ class KnowledgeBase:
         # 向量化并存储
         if chunks:
             ids = [f"{dest.name}_{i}" for i in range(len(chunks))]
-            # 先删除该文件的旧索引
-            self.collection.delete(ids=[f"{dest.name}_{i}" for i in range(1000)])
+            # 先删除该文件的旧索引（使用 metadata 过滤，不限块数）
+            self.collection.delete(where={"source": dest.name})
             self.collection.add(
                 documents=chunks,
                 ids=ids,
@@ -107,9 +107,9 @@ class KnowledgeBase:
         if file_path.exists():
             file_path.unlink()
 
-        # 删除向量索引（删除前1000个可能的分块id）
+        # 删除向量索引（使用 metadata 过滤，不限块数）
         self.collection.delete(
-            ids=[f"{file_name}_{i}" for i in range(1000)]
+            where={"source": file_name}
         )
 
         # 从配置中移除

@@ -73,3 +73,25 @@ class TestKnowledgeBase:
                 f.write(b"x" * (11 * 1024 * 1024))
             with pytest.raises(ValueError, match="文件过大"):
                 kb.add_file(str(big_path))
+
+    def test_remove_large_file_full_cleanup(self, kb):
+        """测试含>1000个块的大文件删除后完全清空，无残留向量."""
+        # 生成约 1200 个段落，确保超过 1000 个块
+        paragraphs = []
+        for i in range(1200):
+            paragraphs.append(f"段落{i}：" + "知识库测试文本数据" * 30)
+        big_content = "\n\n".join(paragraphs)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            big_path = create_temp_txt(tmpdir, "big_chunks.txt", big_content)
+            kb.add_file(big_path)
+
+        # 确认已索引且可检索
+        assert "big_chunks.txt" in kb.list_files()
+        results = kb.search("知识库测试")
+        assert len(results) > 0
+
+        # 删除文件后，搜索应返回空（所有块已清除）
+        kb.remove_file("big_chunks.txt")
+        assert "big_chunks.txt" not in kb.list_files()
+        assert kb.search("知识库测试") == ""
